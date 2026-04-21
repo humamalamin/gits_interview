@@ -1,0 +1,801 @@
+basePath: /api/v1
+definitions:
+  gits-interview_internal_domain.Author:
+    properties:
+      bio:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  gits-interview_internal_domain.AuthorRequest:
+    properties:
+      bio:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  gits-interview_internal_domain.Book:
+    properties:
+      author:
+        $ref: '#/definitions/gits-interview_internal_domain.Author'
+      author_id:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      id:
+        type: string
+      published_at:
+        type: string
+      publisher:
+        $ref: '#/definitions/gits-interview_internal_domain.Publisher'
+      publisher_id:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  gits-interview_internal_domain.BookRequest:
+    properties:
+      author_id:
+        type: string
+      description:
+        type: string
+      published_at:
+        type: string
+      publisher_id:
+        type: string
+      title:
+        type: string
+    required:
+    - author_id
+    - published_at
+    - publisher_id
+    - title
+    type: object
+  gits-interview_internal_domain.ErrorDetail:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  gits-interview_internal_domain.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/gits-interview_internal_domain.ErrorDetail'
+    type: object
+  gits-interview_internal_domain.Meta:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      total_data:
+        type: integer
+      total_page:
+        type: integer
+    type: object
+  gits-interview_internal_domain.Publisher:
+    properties:
+      address:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  gits-interview_internal_domain.PublisherRequest:
+    properties:
+      address:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  gits-interview_internal_domain.SuccessResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/gits-interview_internal_domain.Meta'
+    type: object
+  gits-interview_internal_domain.User:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      email:
+        type: string
+      id:
+        type: string
+    type: object
+  gits-interview_internal_domain.UserLoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  gits-interview_internal_domain.UserLoginResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/gits-interview_internal_domain.User'
+    type: object
+  gits-interview_internal_domain.UserRegistrationRequest:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  gorm.DeletedAt:
+    properties:
+      time:
+        type: string
+      valid:
+        description: Valid is true if Time is not NULL
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a sample REST API for the interview project.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Go REST API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Login user to get JWT token
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.UserLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.UserLoginResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      summary: User Login
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user with email and password
+      parameters:
+      - description: Register User info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.UserRegistrationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      summary: Register new user
+      tags:
+      - auth
+  /authors:
+    get:
+      consumes:
+      - application/json
+      description: Get all authors with pagination
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page limit
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gits-interview_internal_domain.Author'
+                  type: array
+                meta:
+                  $ref: '#/definitions/gits-interview_internal_domain.Meta'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List authors
+      tags:
+      - authors
+    post:
+      consumes:
+      - application/json
+      description: Create a new author
+      parameters:
+      - description: Author data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.AuthorRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Author'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create author
+      tags:
+      - authors
+  /authors/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete an author by ID
+      parameters:
+      - description: Author ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete author
+      tags:
+      - authors
+    get:
+      consumes:
+      - application/json
+      description: Get single author directly
+      parameters:
+      - description: Author ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Author'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get author by ID
+      tags:
+      - authors
+    put:
+      consumes:
+      - application/json
+      description: Update existing author by ID
+      parameters:
+      - description: Author ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated author data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.AuthorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Author'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update author
+      tags:
+      - authors
+  /books:
+    get:
+      consumes:
+      - application/json
+      description: Get all books with optional filters
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page limit
+        in: query
+        name: limit
+        type: integer
+      - description: Search by title
+        in: query
+        name: search
+        type: string
+      - description: Filter by Author ID
+        in: query
+        name: author_id
+        type: string
+      - description: Filter by Publisher ID
+        in: query
+        name: publisher_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gits-interview_internal_domain.Book'
+                  type: array
+                meta:
+                  $ref: '#/definitions/gits-interview_internal_domain.Meta'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List books
+      tags:
+      - books
+    post:
+      consumes:
+      - application/json
+      description: Create a new book linking an author and a publisher
+      parameters:
+      - description: Book info payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.BookRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Book'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create book
+      tags:
+      - books
+  /books/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a book
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete book
+      tags:
+      - books
+    get:
+      consumes:
+      - application/json
+      description: Get single book
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Book'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get book by ID
+      tags:
+      - books
+    put:
+      consumes:
+      - application/json
+      description: Update existing book
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated book info
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.BookRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Book'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update book
+      tags:
+      - books
+  /publishers:
+    get:
+      consumes:
+      - application/json
+      description: Get all publishers with pagination
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Page limit
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/gits-interview_internal_domain.Publisher'
+                  type: array
+                meta:
+                  $ref: '#/definitions/gits-interview_internal_domain.Meta'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List publishers
+      tags:
+      - publishers
+    post:
+      consumes:
+      - application/json
+      description: Create a new publisher
+      parameters:
+      - description: Publisher data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.PublisherRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Publisher'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create publisher
+      tags:
+      - publishers
+  /publishers/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a publisher by ID
+      parameters:
+      - description: Publisher ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete publisher
+      tags:
+      - publishers
+    get:
+      consumes:
+      - application/json
+      description: Get single publisher
+      parameters:
+      - description: Publisher ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Publisher'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get publisher by ID
+      tags:
+      - publishers
+    put:
+      consumes:
+      - application/json
+      description: Update existing publisher
+      parameters:
+      - description: Publisher ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated publisher data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/gits-interview_internal_domain.PublisherRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/gits-interview_internal_domain.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/gits-interview_internal_domain.Publisher'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/gits-interview_internal_domain.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update publisher
+      tags:
+      - publishers
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
